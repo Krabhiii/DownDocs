@@ -36,3 +36,47 @@ export async function uploadPdf(req, res) {
     res.status(500).json({ success: false, message: "PDF upload failed" });
   }
 }
+
+export async function deletePdf(req, res) {
+  try {
+    const { id } = req.params;
+
+    const pdf = await Pdf.findById(id);
+
+    if (!pdf) {
+      return res.status(404).json({
+        success: false,
+        message: "PDF not found"
+      });
+    }
+
+    // Delete actual PDF from Cloudinary
+    const result = await cloudinary.uploader.destroy(
+      pdf.publicId,
+      { resource_type: "raw" }
+    );
+
+    if (result.result !== "ok" && result.result !== "not found") {
+      return res.status(500).json({
+        success: false,
+        message: "Could not delete PDF from Cloudinary"
+      });
+    }
+
+    // Delete PDF record from MongoDB
+    await Pdf.findByIdAndDelete(id);
+
+    res.json({
+      success: true,
+      message: "PDF deleted successfully"
+    });
+
+  } catch (error) {
+    console.error("PDF delete error:", error);
+
+    res.status(500).json({
+      success: false,
+      message: "PDF deletion failed"
+    });
+  }
+}

@@ -1,5 +1,5 @@
 import { Link, Navigate, Route, Routes, useNavigate } from "react-router-dom";
-import { FileText, LogIn, LogOut, UploadCloud } from "lucide-react";
+import { FileText, LogIn, LogOut } from "lucide-react";
 import { useAuth } from "./context/AuthContext.jsx";
 import Home from "./pages/Home.jsx";
 import Auth from "./pages/Auth.jsx";
